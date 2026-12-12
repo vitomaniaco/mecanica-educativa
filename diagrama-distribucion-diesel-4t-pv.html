@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagrama de distribución diésel 4T · teórico y práctico (diagrama p-V)</title>
+<meta name="author" content="Javier Macian Fuster">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">
+
+<style>
+:root{color-scheme:light dark;--radius:8px;
+--font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--font-mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+--font-text-xs-size:12px;--font-text-sm-size:14px;--font-text-md-size:15px;
+--surface-0:#f9f9f7;--surface-1:#fcfcfb;--surface-2:#ffffff;
+--text-primary:#0b0b0b;--text-secondary:#52514e;--text-muted:#898781;
+--border:rgba(11,11,11,.10);--border-strong:rgba(11,11,11,.20);--border-stronger:rgba(11,11,11,.40);
+--bg-accent:#cde2fb;--text-accent:#184f95;--border-accent:#86b6ef;
+--bg-danger:#fad6d6;--text-danger:#8e2626;--border-danger:#f09595;
+--bg-warning:#f9dca4;--text-warning:#734500;--border-warning:#eda100;
+--p:var(--text-primary);--s:var(--text-secondary);--t:var(--text-muted);--bg2:var(--surface-1);--b:var(--border-strong)}
+@media (prefers-color-scheme:dark){:root{
+--surface-0:#0b0b0b;--surface-1:#151515;--surface-2:#1a1a19;
+--text-primary:#f0efec;--text-secondary:#c3c2b7;--text-muted:#898781;
+--border:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.20);--border-stronger:rgba(255,255,255,.40);
+--bg-accent:#032042;--text-accent:#6da7ec;--border-accent:#0d366b;
+--bg-danger:#3c0e0e;--text-danger:#ec7e7e;--border-danger:#641919;
+--bg-warning:#311a00;--text-warning:#db9300;--border-warning:#512e00}}
+*{box-sizing:border-box;margin:0;padding:0}
+input,select,textarea,button{font-family:inherit}
+body{font-family:var(--font-sans);padding:16px;background:var(--surface-1);color:var(--text-primary)}
+h1,h2,h3,h4,h5,h6{color:var(--text-primary)}
+.t{font-size:14px;fill:var(--p)}.ts{font-size:12px;fill:var(--s)}.th{font-size:14px;fill:var(--p);font-weight:500}
+.leader{stroke:var(--t);stroke-width:.5;stroke-dasharray:4 3;fill:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));border-radius:2px;outline:none}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border-strong);cursor:pointer;transition:border-color .15s,transform .15s}
+input[type="range"]:hover::-webkit-slider-thumb{border-color:var(--border-stronger);transform:scale(1.1)}
+input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border-strong);cursor:pointer}
+input[type="range"]:focus-visible{outline:2px solid var(--border-accent);outline-offset:4px}
+button{padding:8px 16px;font-size:14px;background:transparent;color:var(--text-primary);border:.5px solid var(--border-strong);border-radius:var(--radius);cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:var(--surface-0)}
+button:active{background:var(--border);transform:scale(.98)}
+button:focus-visible{outline:2px solid var(--border-accent);outline-offset:2px}
+#vis-container{width:100%;max-width:1100px;margin:0 auto;position:relative;color:var(--text-primary)}
+#vis-container>svg{display:block;margin-inline:auto;max-width:100%;height:auto;overflow:visible}
+.autoria{display:flex;gap:12px;align-items:flex-start;margin-top:28px;padding-top:12px;border-top:.5px solid var(--border-strong);color:var(--text-secondary)}
+.autoria p{font-size:12px;margin:0 0 3px;line-height:1.4}
+.autoria a{color:var(--text-accent)}
+.autoria .ccs{flex:none}
+</style>
+</head>
+<body><div id="vis-container">
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[data-id]{transition:opacity .15s}
+.dim{opacity:.18}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:0 0 8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.row{display:grid;grid-template-columns:24px 1fr 190px;gap:12px;align-items:center;padding:8px 12px;border:.5px solid var(--border);border-radius:var(--radius);margin:0 0 6px}
+.row:hover{background:var(--surface-1);border-color:var(--border-strong)}
+.b{width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.n{font-size:14px;font-weight:500;margin:0}
+.d{font-size:12px;color:var(--text-secondary);margin:0}
+.ctl{display:flex;align-items:center;gap:8px}
+.ctl output{min-width:34px;text-align:right;font-size:13px;font-weight:500}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+td,th{padding:6px 8px;border-bottom:.5px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary);font-size:12px}
+</style>
+<div id="root">
+<h2 class="sr-only">Diagrama presión-volumen del ciclo diésel de cuatro tiempos, teórico frente a práctico, con los avances y retrasos de la distribución señalados, diagrama circular de distribución y tabla de grados por fase.</h2>
+<div class="leg">
+<span><i style="background:none;border-top:2px dashed #888780;height:0;width:18px;border-radius:0;vertical-align:3px"></i>Ciclo teórico</span>
+<span><i style="background:#378ADD;height:3px;width:18px;border-radius:0;vertical-align:3px"></i>Ciclo práctico</span>
+<span><i style="background:#D85A30;border-radius:50%"></i>Avance</span>
+<span><i style="background:#7F77DD;border-radius:50%"></i>Retraso</span>
+</div>
+<svg id="pv" width="100%" viewBox="0 0 680 400" role="img"><title>Diagrama p-V del ciclo diésel</title><desc>Ciclo teórico en línea discontinua y ciclo práctico en línea continua, con cinco puntos numerados que marcan los avances y retrasos de la distribución.</desc><g id="pvg"></g></svg>
+
+<div style="margin:12px 0 18px">
+<div class="row" data-id="1"><div class="b" style="background:#D85A30">1</div><div><p class="n">AAA · avance apertura admisión</p><p class="d">Abre antes del PMS</p></div><div class="ctl"><input type="range" min="0" max="40" value="15" step="1" data-k="a" style="flex:1"><output id="o_a">15°</output></div></div>
+<div class="row" data-id="2"><div class="b" style="background:#D85A30">2</div><div><p class="n">AI · avance a la inyección</p><p class="d">Inyecta antes del PMS</p></div><div class="ctl"><input type="range" min="5" max="30" value="20" step="1" data-k="i" style="flex:1"><output id="o_i">20°</output></div></div>
+<div class="row" data-id="3"><div class="b" style="background:#D85A30">3</div><div><p class="n">AAE · avance apertura escape</p><p class="d">Abre antes del PMI</p></div><div class="ctl"><input type="range" min="30" max="60" value="45" step="1" data-k="e" style="flex:1"><output id="o_e">45°</output></div></div>
+<div class="row" data-id="4"><div class="b" style="background:#7F77DD">4</div><div><p class="n">RCA · retraso cierre admisión</p><p class="d">Cierra después del PMI</p></div><div class="ctl"><input type="range" min="10" max="50" value="35" step="1" data-k="c" style="flex:1"><output id="o_c">35°</output></div></div>
+<div class="row" data-id="5"><div class="b" style="background:#7F77DD">5</div><div><p class="n">RCE · retraso cierre escape</p><p class="d">Cierra después del PMS</p></div><div class="ctl"><input type="range" min="0" max="30" value="15" step="1" data-k="x" style="flex:1"><output id="o_x">15°</output></div></div>
+</div>
+
+<svg id="cir" width="100%" viewBox="0 0 680 470" role="img"><title>Diagrama circular de distribución</title><desc>Círculo de 360 grados de cigüeñal con los arcos de admisión, compresión, expansión y escape, el cruce de válvulas y los cinco puntos de avance y retraso.</desc><g id="cirg"></g></svg>
+<div class="leg" id="leg2" style="justify-content:center;margin:4px 0 14px"></div>
+
+<table>
+<colgroup><col style="width:21%"><col style="width:12%"><col style="width:49%"><col style="width:18%"></colgroup>
+<thead><tr><th>Fase</th><th>Teórico</th><th>Práctico: operación</th><th>Resultado</th></tr></thead>
+<tbody id="tb"></tbody>
+</table>
+</div>
+<script>
+var S={a:15,i:20,e:45,c:35,x:15},ACT=null,RC=18,LM=0.28,PM=62,CX=340,CY=262;
+var ADV='#D85A30',DEL='#7F77DD';
+var root=document.getElementById('root');
+function f(n){return n.toFixed(1)}
+function rad(d){return d*Math.PI/180}
+function V(t){var r=rad(t);return 1+((RC-1)/2)*(1-Math.cos(r)+(1-Math.sqrt(1-LM*LM*Math.pow(Math.sin(r),2)))/LM)}
+function ss(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
+function P(t){
+var ivc=180+S.c,ai=360-S.i,aae=540-S.e;
+if(t<S.x)return 1.05;
+if(t<S.x+20&&t<ivc)return 1.05-0.15*ss((t-S.x)/20);
+if(t<=ivc)return 0.9;
+if(t<=ai)return 0.9*Math.pow(V(ivc)/V(t),1.35);
+if(t<=372){var pa=0.9*Math.pow(V(ivc)/V(ai),1.35);return pa+(PM-pa)*ss((t-ai)/(372-ai))}
+if(t<=aae)return PM*Math.pow(V(372)/V(t),1.3);
+if(t<=540){var pe=PM*Math.pow(V(372)/V(aae),1.3);return 1.3+(pe-1.3)*(1-ss((t-aae)/(540-aae)))}
+return 1.3-0.25*((t-540)/180);
+}
+function X(v){return 70+v*30}
+function Y(p){return 340-130*Math.log(p/0.5)/Math.LN10}
+function pt(t){return [X(V(t)),Y(P(t))]}
+function path(a,b){var s='';for(var t=a;t<=b;t+=1){var q=pt(t);s+=(s?'L':'M')+f(q[0])+' '+f(q[1])}return s}
+function evt(id){
+if(id==1)return{a:720-S.a,b:720,p:720-S.a,o:[-24,20],phi:-S.a,rb:168,r0:147};
+if(id==2)return{a:360-S.i,b:360,p:360-S.i,o:[-28,-14],phi:-S.i,rb:192,r0:150};
+if(id==3)return{a:540-S.e,b:540,p:540-S.e,o:[26,-14],phi:180-S.e,rb:168,r0:130};
+if(id==4)return{a:180,b:180+S.c,p:180+S.c,o:[0,20],phi:180+S.c,rb:168,r0:147};
+return{a:0,b:S.x,p:S.x,o:[26,20],phi:S.x,rb:168,r0:130};
+}
+function col(id){return id<=3?ADV:DEL}
+function badge(id,x,y){return '<circle cx="'+f(x)+'" cy="'+f(y)+'" r="10" fill="'+col(id)+'"/><text class="th" x="'+f(x)+'" y="'+f(y)+'" text-anchor="middle" dominant-baseline="central" style="fill:#fff;font-size:12px">'+id+'</text>'}
+function pol(r,a){var t=rad(a);return [CX+r*Math.sin(t),CY-r*Math.cos(t)]}
+function arc(r,a0,a1,c,w){var p0=pol(r,a0),p1=pol(r,a1),lg=(a1-a0)>180?1:0;return '<path d="M'+f(p0[0])+' '+f(p0[1])+' A'+r+' '+r+' 0 '+lg+' 1 '+f(p1[0])+' '+f(p1[1])+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'}
+
+function renderPV(){
+var g='';
+[1,2,5,10,20,50,100].forEach(function(p){var y=Y(p);g+='<line x1="70" y1="'+f(y)+'" x2="640" y2="'+f(y)+'" stroke="var(--border)" stroke-width="0.5"/><text class="ts" x="62" y="'+f(y+4)+'" text-anchor="end">'+p+'</text>'});
+g+='<line x1="70" y1="340" x2="640" y2="340" stroke="var(--border-strong)" stroke-width="1"/><line x1="70" y1="40" x2="70" y2="340" stroke="var(--border-strong)" stroke-width="1"/>';
+g+='<text class="ts" x="70" y="24">p (atm, escala logarítmica)</text>';
+g+='<text class="ts" x="100" y="358" text-anchor="middle">PMS (Vc)</text><text class="ts" x="610" y="358" text-anchor="middle">PMI (18·Vc)</text>';
+g+='<text class="ts" x="340" y="392" text-anchor="middle">Volumen · relación de compresión 18:1</text>';
+var p2=Math.pow(18,1.4),d='',v;
+for(v=18;v>1;v-=0.25){d+=(d?'L':'M')+f(X(v))+' '+f(Y(Math.pow(18/v,1.4)))}
+d+='L'+f(X(1))+' '+f(Y(p2))+'L'+f(X(1.8))+' '+f(Y(p2));
+for(v=2.05;v<18;v+=0.25){d+='L'+f(X(v))+' '+f(Y(p2*Math.pow(1.8/v,1.4)))}
+d+='L'+f(X(18))+' '+f(Y(p2*Math.pow(1.8/18,1.4)))+'Z';
+g+='<path d="'+d+'" fill="none" stroke="#888780" stroke-width="1.6" stroke-dasharray="6 4"/>';
+g+='<line x1="'+f(X(1))+'" y1="'+f(Y(1))+'" x2="'+f(X(18))+'" y2="'+f(Y(1))+'" stroke="#888780" stroke-width="1.6" stroke-dasharray="6 4"/>';
+g+='<text class="ts" x="618" y="'+f(Y(1)+4)+'">A</text><text class="ts" x="88" y="'+f(Y(p2)+2)+'" text-anchor="end">B</text><text class="ts" x="'+f(X(1.8))+'" y="'+f(Y(p2)-8)+'" text-anchor="middle">C</text><text class="ts" x="618" y="'+f(Y(p2*Math.pow(0.1,1.4))+4)+'">D</text>';
+g+='<text class="ts" x="340" y="326" text-anchor="middle">Admisión y escape</text>';
+g+='<path d="'+path(0,720)+'" fill="none" stroke="#378ADD" stroke-width="2.2"/>';
+for(var id=1;id<=5;id++){var e=evt(id);g+='<path data-id="'+id+'" d="'+path(e.a,e.b)+'" fill="none" stroke="'+col(id)+'" stroke-width="5" stroke-linecap="round" opacity=".9"/>'}
+for(id=1;id<=5;id++){e=evt(id);var q=pt(e.p),bx=q[0]+e.o[0],by=q[1]+e.o[1];g+='<g data-id="'+id+'"><line class="leader" x1="'+f(q[0])+'" y1="'+f(q[1])+'" x2="'+f(bx)+'" y2="'+f(by)+'"/><circle cx="'+f(q[0])+'" cy="'+f(q[1])+'" r="3" fill="'+col(id)+'"/>'+badge(id,bx,by)+'</g>'}
+document.getElementById('pvg').innerHTML=g;
+}
+
+function renderCir(){
+var g='<line class="leader" x1="'+CX+'" y1="94" x2="'+CX+'" y2="426"/>';
+g+='<text class="th" x="'+CX+'" y="84" text-anchor="middle">PMS</text><text class="th" x="'+CX+'" y="446" text-anchor="middle">PMI</text>';
+g+=arc(140,-S.a,180+S.c,'#378ADD',12);
+g+=arc(124,180-S.e,360+S.x,'#888780',12);
+g+=arc(108,180+S.c,360,'#1D9E75',12);
+g+=arc(108,0,180-S.e,'#EF9F27',12);
+if(S.a+S.x>0)g+=arc(94,-S.a,S.x,'var(--text-primary)',4);
+g+='<text class="ts" x="'+CX+'" y="'+(CY-8)+'" text-anchor="middle">Cruce de válvulas</text><text class="th" x="'+CX+'" y="'+(CY+12)+'" text-anchor="middle">'+S.a+' + '+S.x+' = '+(S.a+S.x)+'°</text>';
+var e=evt(2),a=pol(100,e.phi),b=pol(150,e.phi);
+g+='<line data-id="2" x1="'+f(a[0])+'" y1="'+f(a[1])+'" x2="'+f(b[0])+'" y2="'+f(b[1])+'" stroke="'+ADV+'" stroke-width="2.5"/>';
+for(var id=1;id<=5;id++){e=evt(id);var l0=pol(e.r0,e.phi),l1=pol(e.rb-10,e.phi),c=pol(e.rb,e.phi);g+='<g data-id="'+id+'"><line class="leader" x1="'+f(l0[0])+'" y1="'+f(l0[1])+'" x2="'+f(l1[0])+'" y2="'+f(l1[1])+'"/>'+badge(id,c[0],c[1])+'</g>'}
+document.getElementById('cirg').innerHTML=g;
+}
+
+function renderTab(){
+var a=S.a,i=S.i,e=S.e,c=S.c,x=S.x;
+var adm=180+a+c,comp=180-c,exp=180-e,esc=180+e+x,sum=adm+comp+exp+esc,cr=a+x;
+var R=[
+['Admisión','180°','180° + AAA + RCA = 180 + '+a+' + '+c,adm+'°'],
+['Compresión','180°','180° − RCA = 180 − '+c,comp+'°'],
+['Inyección','360°','360° − AI = 360 − '+i+' (ángulo del ciclo)',(360-i)+'°'],
+['Expansión','180°','180° − AAE = 180 − '+e,exp+'°'],
+['Escape','180°','180° + AAE + RCE = 180 + '+e+' + '+x,esc+'°'],
+['Suma de fases','720°',adm+' + '+comp+' + '+exp+' + '+esc,sum+'°'],
+['Cruce de válvulas','0°','AAA + RCE = '+a+' + '+x,cr+'°'],
+['Ciclo real','720°','suma − cruce = '+sum+' − '+cr,(sum-cr)+'°']
+];
+document.getElementById('tb').innerHTML=R.map(function(r,k){var w=(k==7)?'font-weight:500;':'';return '<tr><td style="'+w+'">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td style="font-weight:500">'+r[3]+'</td></tr>'}).join('');
+document.getElementById('leg2').innerHTML='<span><i style="background:#378ADD"></i>Admisión '+adm+'°</span><span><i style="background:#1D9E75"></i>Compresión '+comp+'°</span><span><i style="background:#EF9F27"></i>Expansión '+exp+'°</span><span><i style="background:#888780"></i>Escape '+esc+'°</span>';
+}
+
+function setActive(id){
+ACT=id;
+var els=root.querySelectorAll('[data-id]');
+for(var k=0;k<els.length;k++){var on=id===null||els[k].getAttribute('data-id')===id;els[k].classList.toggle('dim',!on)}
+}
+function render(){
+for(var k in S){document.getElementById('o_'+k).textContent=S[k]+'°'}
+renderPV();renderCir();renderTab();setActive(ACT);
+}
+root.addEventListener('mouseover',function(ev){var n=ev.target.closest?ev.target.closest('[data-id]'):null;setActive(n?n.getAttribute('data-id'):null)});
+root.addEventListener('mouseleave',function(){setActive(null)});
+root.addEventListener('focusin',function(ev){var n=ev.target.closest?ev.target.closest('[data-id]'):null;if(n)setActive(n.getAttribute('data-id'))});
+root.addEventListener('focusout',function(){setActive(null)});
+var ins=root.querySelectorAll('input[data-k]');
+for(var q=0;q<ins.length;q++){ins[q].addEventListener('input',function(ev){S[ev.target.getAttribute('data-k')]=parseInt(ev.target.value,10);render()})}
+render();
+</script>
+
+<div class="autoria"><img class="ccs" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALAAAAA+BAMAAAB5I4zFAAAAMFBMVEX////+/v75+fm/xcCyubOxsrGqsqupsqqosKmfo59kZ2Q2NzYMDAwDAwMBAQEAAAD6+D8QAAAMxUlEQVR42rVYbXQUVZp+biVIAknXrQIlkFBV3UEUokmTD0aJS/gIqKAhw+dRcJawjLvjB6POHMfZlS/d49lB54DIcVZwREUEIQxCcEZZJBAkjOSDpIM6YNJdXWlnjEO6bnU4GEL63v3R3UnHmbOzR4/1K3n61nPf+9R73/u8lwh8P08qa2DfAy1ZlJqx6XsJeHSqSJ3xj4eFI8Y3IR50/x9QP0sF/In/JKMjAOS6w0PFcX8ozfYcY+X+QchzjJRPaTQnuAZHqpfMOYWft8QhDaSvQkv6iQJ/PZE8HjBql3go7PCO4vAASeNStwLh/59UPhBU+1K3AhH46ogGAFpe6gCBdGnYv7qLwJsnXvwof5BZOvHgYgDgyqZZZoJkWbkBoNh9NCUQh/qXFXsBFDfgfGyyAWKpf2LJDNhMKS5uoB+5Bj5vTtFigFuGNEdsjq8tp2g1wC0DJXjaGwsh58/lBrjpQQlOFJoAkLJ2jwwAGH9lyW1+NlZJ87M89dqIRMi0ae2X/e+u2tc6UvNIhAGAdP6B3oz9Vdv3Gu5stU0AgNT2IM2sXrljL508MusdGZBvSGgsBZ+cbnrQBGkK/J6Gp2fElk0y5xvZU1sApFQv6K+I67cgOrcWQMq+Sv4wZQC0rCr+mzUApO1V4r8jJrS8ODEZP6ky6G74eDPID1bP9HvefzG2bKnzMC9pdZvcE+49Q09bJiBZNWLbY26bqbznmPHpYQFIwefoqR+pAoRHDni/Wq8lEXe+F1Z//3BMnXcW2q5XImYsOm9bpQvPj7sHcl5dtEIDtLGzQtNlRyqrhT6ijd+rAfSGx/uHux3OVCF3XRabGNPy4hprdw3vOzPfcZP09BHX7S7wdtI3ZABS2+PXz5O7rr3r2SUioRmQrvaSnnsm/jDtS+nmU7tt59qkEQphuOEH5K0L5te9xl+uOtmKKjksobFk1bDMiY5gAED0rnqX9jxjALm866MyIaX5eh5vYUbOrk98pmTV1Jdx0L6LOYqtjPM1viYkqyaaxunYrQj/gkXSeqIVWiKPc+4Mkhornu0iqD960sqvAzA+L7hGN0V6bjQIWF3auG1axiLL5oro2Tv8pUcpc1qmBDXuiZzUzctvewHjNow5easAIAGAdFqXx60ayF1h1ftcc30AHDnbZ0J0P/KHAAMfUycB1MPn7bKl6sWpj9QQofki06k2m2+w5Xn5JvjUnbK9IfVeI04MyRvZow/uNq49SnruMSCdn3lBBpGK/rihCICzRbqXhqgnsvyt3gpQUMD59SiNQs5sdaSNVk61z3+f4zRRIxFxzupAzio7qT5Yf5QjBgCCDgGS1tjY2LiFgrVLsmp5GxV7+eHg2XkfPirA/IKSL5SrlKTlZ85ZssLoMRQXRplx4k6dnJGTCw/POSzm1gEEQQpBwrZtUgoSAAXwSanFZ5Mzf5jbykAyiBo0veeYy2EZdepnrT0/lbta1GCMWOr0kmYZUBQKgCgK4KyVCcBnYicDBFUUMAACAIFT/7CPi2lebgCi20wBQZhKLypBnWtBYTCZuUmMWBA7Z6MJxbYdCiLbtgKng0buoTKNJq9D9EE1gVp3/f11Rsk+b8ANCEZNgFGMCrjBCCMqi52iEoDMhTTqgNi5i3QHcqSkyKYi3RehVJBvHhKSMGDa6mc/OcmHNTwTcAPMAAEEX+552Yb9LgDKEsRUtc7KkEurq/cVKJF9Z8++5wiXCTpAx2IqxMoSgLD6p/J3jdAvtwZoAneG73+CAWzgLQkAKPwyufqWgZKX7GmLIM3bTJ3XcX0wHjBRAHfsBY4ADCCsjF96QAs9tMtWKIMAIOylHKCVYGADxJ0UQdASLfNY9A7PS2bjCf+PHdGhe4PEligAcRyskTGQYQgrwAwKsOD4pSdF5327GEwKgNHcokIABmwaC1oCSITKB5nYaP1+zq6G4fkZP55r/I46AUHg1JIqCtH7z5x9uoUBEkAFKAD5h6bLIYa14n2DU0BlyGk8qSqgwqYRaseJme5iJKK71hgPLbVYum/kcw/Y8dSCzAAR11gQMAAeB+TqO8+O1qIrlPAc1q3LLVMUpz08PGx3TSdbmOIN6DEpiBBAiu4KBocH3Wqz7KxVEJNXwEMA0Ng3o4WC2XpLkQP55dC/7/eO3z3f4mAizx7jkDC9vKvobZbdyr4Wl/RErYDppAJURHSVgQnFTtSMc7c5g1khP9FdY2ezKwJkhyF5pT3u+uWtmQ6DE9Hl9Dq2onpB5H1KPQ7DAHE8qzgRAMASOZMTtPIHso505ssEMC9vNuz60g8v7a4KqJ8yuYZZHSnrZf6I2+8K5qwT8rNRX7xWCBBDvgZQhQZsmSqKSOy3SMeojQObhN6sNGoIVWtFFpT6iq9WyMCIMr+AdNx1n+V8dsCjjt/TGumqcPliEQs4AHhrp273vRmwbwrbO7zxTRc57rqbUYAJgDjbnGYDwtVym2bYKp2gMsJ3Ww1l4JPrQvm6a+lD+6b+SNbKraP5cSmMYA8VriBezt29/Fbas/X28o8dQQGAT6v74vUIheoG0SdNzz5iQuRZoa0Wtf+6zyZ6X0XOmyZAO5RtQeL6zbJmhXyxMdOk8YijYFWUrNVv31/Bu+oiD7+Ns5QqxAYQeUG7P99JKy7eKDq3xUIJ7dDmTXeMkQ9Q3dptNSsAQgfYpM1M9Xg8lG03uo+YAEhfhaaVGicfc6RGL1CzYPJ5oL/EVNZUdr0GEHGf8dUyE4C0v5LP97KYJcie2kJklnAngDapkpe0AMD8w9hjmYgd/7IrK2Xv1/LRm+3z85XObPHng6/3YmVW8CoDjA+qckrDV5WbNi+U9kR6AaCndn7P7Pw/pY96Zblz6k0Rg27p+/kNF8i4TS8EP98qEhZLvqmqP50TIRl+xabMw03qKMeU05YJkOhdCwlvdnINNKwtiGWLNmY10MRyDfZ5woppY1Yz2sRGeVnGryQzYWN7Dlb16DZTuV+x4Sh+4g5IvQUiwgCI0b/FIqkYQMPRsriNDdUpi1AEoP3slARk0sUoAtD/SijJxnLSs34DCxPFBoStiADkPOY6rAFA+J9+KzyFaAqfDSVcNp/xqnAXocN/8UjCtPPRr9ieItrhv3gk7q1JX4UGrVS7kp/clxF9p35tjR7/+/gciujvkn2+cfxGL0T1aI0lNRTDKoH9qdPjni9GPLbSdSNLOt6ktB7rE198mcTdbkItHNKZeDoCkGYNhcLNkApdcc3zSF/FDJhWjdW2QCQFvL5M2xSh374b688jfdMocvn9+a4bYSZgpfcyy6y4peXbE4tHyLWDQKMra1WwbUHCs6jhg2XO6VDdyu/QQF4PIYR467/uPtfdX0kUACAqSqPd1+76z53iuzyEB4BL6+/IqrKyp7aoMlPCbNLbsnL6VHSe/h0iViGE4Nfu/Le7z/nti7MAgEw7Fw303fnUNB6burujw8/9gncMRtMREN0293P/IMQDPCBEhz0YsQBgnrb4mNV+T/T45zuXeBbzoLbX4nne5P6ZDUmRWLVmdBBlFEN9U8oGAK7JT41oSyn1p+SVPFg6mQfdx7aTtoVj0wDA/OC9+i9TX5sZfWFkWlqc5FB72geX5AP3j7w9wSWGvbxcyxq+PZSWmCp+yB0JMd/PZnMTAFR69IWZPGtV7CXz0GNI+UtWw3VTQ2oiupn9p97QJ+YZnQ1xgwT7/MxbL/aEr59+aIjFglhWK9/x6+qIx+PxeDKPPj8rcrrISYx4tWH8F/m+ptzBlUoXZAkNpftvbU1sPcf/6tle06V2DPQbseaGOo9tLSjdYbsVCNtfXRzsX12Q4OGjpkjimaeue9ZRBnx59iGOF9eN/tWVQeWrZ3wgfZwVwFBiIs/xn8eMfZhgtJtSuZlx08LB7/LzZ9MK8ipJRZJTeGbdv0QdTZ47AMjqe+Hn5JNPPOkzaLIUIKG5OQ4pL+f+lPKZ6L9SnJwF5EJrp35z8ifP6qAwpaQsoPNeOjPPOZQ7PcCGaAzoN869pTbWLYhjE5cUJPE+ffbeYM/61VZyLmVtkXTb//FricJFah86Oqbj3HPmoaFSAESUkNGvQqW8SVpaUuAMEhMqzWKCyMnlWlr3OCkIrnzjzVnxXGdPrquk3JJEk/4NYhC7eIpqM1uZ6pktknghNnWtqVWGZL8QS1Zi1cIRK2sH9sdP/6PPl55+tHdqYuDg1Y0SluagCaQQfEglJmfOTC4LkiEHDPnajbtvWTa5LDGdfvuVZaXdhZ7+9MRNVvILwpYoEHaG3HuxdkZyKdpTjcHZGlON9lSacWJCMmZO6E/VRfME42+JAdggf+fc4NLfFHICQZJxLn2jVpB/eLdpA4TCTp7QVmATGmZqEhZmqiAUtvL/Jv6Wz/8CByUxHBYOhUcAAAAASUVORK5CYII=" width="88" height="31" alt="Licencia Creative Commons BY-NC-SA 4.0"><div><p>Autor: Javier Macian Fuster · Departament de Transport i Manteniment de Vehicles</p><p>Esta obra está bajo una licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener license">Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)</a>. Se permite su uso y modificación con fines didácticos, citando al autor, sin uso comercial y compartiendo las obras derivadas con la misma licencia.</p></div></div>
+</div></body></html>

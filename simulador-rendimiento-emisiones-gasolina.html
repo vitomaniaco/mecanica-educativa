@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de rendimiento y emisiones · motor de gasolina</title>
+<meta name="author" content="Javier Macian Fuster">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light dark;--radius:8px;
+--font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--font-mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+--font-text-xs-size:12px;--font-text-sm-size:14px;--font-text-md-size:15px;
+--surface-0:#f9f9f7;--surface-1:#fcfcfb;--surface-2:#ffffff;
+--text-primary:#0b0b0b;--text-secondary:#52514e;--text-muted:#898781;
+--border:rgba(11,11,11,.10);--border-strong:rgba(11,11,11,.20);--border-stronger:rgba(11,11,11,.40);
+--bg-accent:#cde2fb;--text-accent:#184f95;--border-accent:#86b6ef;
+--bg-danger:#fad6d6;--text-danger:#8e2626;--border-danger:#f09595;
+--bg-warning:#f9dca4;--text-warning:#734500;--border-warning:#eda100;
+--p:var(--text-primary);--s:var(--text-secondary);--t:var(--text-muted);--bg2:var(--surface-1);--b:var(--border-strong)}
+@media (prefers-color-scheme:dark){:root{
+--surface-0:#0b0b0b;--surface-1:#151515;--surface-2:#1a1a19;
+--text-primary:#f0efec;--text-secondary:#c3c2b7;--text-muted:#898781;
+--border:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.20);--border-stronger:rgba(255,255,255,.40);
+--bg-accent:#032042;--text-accent:#6da7ec;--border-accent:#0d366b;
+--bg-danger:#3c0e0e;--text-danger:#ec7e7e;--border-danger:#641919;
+--bg-warning:#311a00;--text-warning:#db9300;--border-warning:#512e00}}
+*{box-sizing:border-box;margin:0;padding:0}
+input,select,textarea,button{font-family:inherit}
+body{font-family:var(--font-sans);padding:16px;background:var(--surface-1);color:var(--text-primary)}
+h1,h2,h3,h4,h5,h6{color:var(--text-primary)}
+.t{font-size:14px;fill:var(--p)}.ts{font-size:12px;fill:var(--s)}.th{font-size:14px;fill:var(--p);font-weight:500}
+.leader{stroke:var(--t);stroke-width:.5;stroke-dasharray:4 3;fill:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));border-radius:2px;outline:none}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border-strong);cursor:pointer;transition:border-color .15s,transform .15s}
+input[type="range"]:hover::-webkit-slider-thumb{border-color:var(--border-stronger);transform:scale(1.1)}
+input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border-strong);cursor:pointer}
+input[type="range"]:focus-visible{outline:2px solid var(--border-accent);outline-offset:4px}
+button{padding:8px 16px;font-size:14px;background:transparent;color:var(--text-primary);border:.5px solid var(--border-strong);border-radius:var(--radius);cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:var(--surface-0)}
+button:active{background:var(--border);transform:scale(.98)}
+button:focus-visible{outline:2px solid var(--border-accent);outline-offset:2px}
+#vis-container{width:100%;max-width:1100px;margin:0 auto;position:relative;color:var(--text-primary)}
+#vis-container>svg{display:block;margin-inline:auto;max-width:100%;height:auto;overflow:visible}
+.autoria{display:flex;gap:12px;align-items:flex-start;margin-top:28px;padding-top:12px;border-top:.5px solid var(--border-strong);color:var(--text-secondary)}
+.autoria p{font-size:12px;margin:0 0 3px;line-height:1.4}
+.autoria a{color:var(--text-accent)}
+.autoria .ccs{flex:none}
+</style>
+</head>
+<body><div id="vis-container">
+<h2 class="sr-only">Simulador de motor de gasolina 2,0 L: carga por mariposa, presión de colector, lambda 1 y enriquecimiento, detonación y avance de encendido, EGR, emisiones de gasolina, curva de catálogo y balance energético con pérdidas de bombeo, con guía para alumnos.</h2>
+<style>
+.row{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.row label{font-size:13px;color:var(--text-secondary);min-width:96px}
+.row span.v{font-size:13px;font-weight:500;min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0 8px}
+.tile{background:var(--surface-1);border-radius:var(--radius);padding:7px 10px}
+.tile .l{font-size:11px;color:var(--text-secondary)}
+.tile .n{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cell{min-width:0;cursor:zoom-in}
+.ct{font-size:12px;color:var(--text-secondary);margin:0 0 2px}
+.ct em{font-style:normal;color:var(--text-muted)}
+.cw{position:relative;height:175px}
+.cw.two{height:159px}
+.charts.focus{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.charts.focus .cell.big{grid-column:1/-1;order:-1;cursor:default;margin-bottom:6px}
+.charts.focus .cell.big .ct{font-size:14px;color:var(--text-primary)}
+.charts.focus .cell.big .cw{height:340px}
+.charts.focus .cell.thumb{border:0.5px solid var(--border);border-radius:var(--radius);padding:4px 6px;cursor:pointer}
+.charts.focus .cell.thumb:hover{border-color:var(--border-strong)}
+.charts.focus .cell.thumb .cw{height:60px}
+.charts.focus .cell.thumb .lg,.charts.focus .cell.thumb .ct em{display:none}
+.charts.focus .cell.thumb .ct{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--text-secondary);margin:0 0 2px}
+.lg span{display:flex;align-items:center;gap:5px}
+.seg{display:inline-flex;border:0.5px solid var(--border-strong);border-radius:var(--radius);overflow:hidden;flex-shrink:0}
+.seg button{border:0;border-radius:0;font-size:13px;padding:6px 9px}
+.seg.sm button{font-size:12px;padding:4px 9px}
+.seg button[aria-pressed="true"]{background:var(--bg-accent);color:var(--text-accent)}
+#auto{font-size:13px;padding:4px 10px;min-width:104px}
+#auto[aria-pressed="true"]{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.sl{font-size:12px;color:var(--text-muted)}
+#warn{display:flex;flex-direction:column;gap:3px;min-height:26px;margin:0 0 8px}
+#warn div{display:flex;align-items:center;gap:8px;font-size:12px;border-radius:var(--radius);padding:4px 10px}
+#warn .wr{background:var(--bg-danger);color:var(--text-danger)}
+#warn .wa{background:var(--bg-warning);color:var(--text-warning)}
+.bl{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--text-secondary);margin:8px 0 4px}
+.bl span{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.bl b{font-weight:500;color:var(--text-primary)}
+.sq{width:11px;height:11px;border-radius:2px;display:inline-block}
+.guia{margin-top:2rem;border-top:0.5px solid var(--border);padding-top:1rem;font-size:15px;line-height:1.65;color:var(--text-primary)}
+.guia h3{margin:1.4rem 0 0.4rem}
+.guia p,.guia li{margin:0 0 0.5rem}
+.guia ul,.guia ol{padding-left:1.3rem;margin:0 0 0.6rem}
+.guia .nota{background:var(--surface-1);border-radius:var(--radius);padding:10px 14px;font-size:14px;color:var(--text-secondary)}
+.guia code{font-family:var(--font-mono);font-size:13px}
+</style>
+<div style="padding:0.5rem 0 0">
+<div class="row"><label for="load">Carga (pedal)</label><input type="range" id="load" min="0" max="100" step="1" value="50" style="flex:1"><span class="v" id="loadO">50 %</span></div>
+<div class="row"><label for="rpm">Régimen</label><input type="range" id="rpm" min="1000" max="6500" step="10" value="2000" style="flex:1"><span class="v" id="rpmO">2000 rpm</span><button id="auto" aria-pressed="false"><i class="ti ti-player-play" id="autoI" aria-hidden="true"></i> <span id="autoT">Acelerar</span></button></div>
+<div class="row"><label for="egr">EGR</label><span class="seg sm" role="group" aria-label="Modo de la EGR"><button id="eM" aria-pressed="false">Manual</button><button id="eA" aria-pressed="true">Auto</button></span><input type="range" id="egr" min="0" max="30" step="1" value="0" style="flex:1"><span class="v" id="egrO">0 %</span><span style="min-width:104px;font-size:12px;color:var(--text-muted);text-align:center" id="autoS"></span></div>
+<div class="row" style="flex-wrap:wrap;gap:10px;margin-top:8px">
+<button id="tb" aria-pressed="true" style="font-size:13px">Turboalimentado</button>
+<span id="xSel" style="display:inline-flex;align-items:center;gap:8px"><span class="sl">Eje X</span><span class="seg" role="group" aria-label="Variable del eje horizontal"><button id="xL" aria-pressed="false">Carga</button><button id="xN" aria-pressed="true">Régimen</button></span></span>
+<span style="flex:1"></span>
+<div class="seg" role="group" aria-label="Vista"><button id="gP" aria-pressed="true"><i class="ti ti-gauge" aria-hidden="true"></i> Rendimiento</button><button id="gE" aria-pressed="false"><i class="ti ti-flame" aria-hidden="true"></i> Combustión y emisiones</button><button id="gC" aria-pressed="false"><i class="ti ti-chart-line" aria-hidden="true"></i> Par y potencia</button><button id="gB" aria-pressed="false"><i class="ti ti-chart-bar" aria-hidden="true"></i> Balance</button></div>
+</div>
+</div>
+<div class="tiles">
+<div class="tile" data-t="tL"><div class="l">Lambda (λ)</div><div class="n" id="tL">–</div></div>
+<div class="tile" data-t="tA"><div class="l">Aire / gasolina</div><div class="n" id="tA">–</div></div>
+<div class="tile" data-t="tP"><div class="l">Presión colector</div><div class="n" id="tP">–</div></div>
+<div class="tile" data-t="tTP"><div class="l">Par · potencia</div><div class="n" id="tTP">–</div></div>
+<div class="tile" data-t="tE"><div class="l">Rendimiento efectivo</div><div class="n" id="tE">–</div></div>
+<div class="tile" data-t="tB"><div class="l">Consumo específico</div><div class="n" id="tB">–</div></div>
+<div class="tile" data-t="tC"><div class="l">Consumo horario</div><div class="n" id="tC">–</div></div>
+<div class="tile" data-t="tM"><div class="l">Gasolina por cil.</div><div class="n" id="tM">–</div></div>
+<div class="tile" data-t="tAV"><div class="l">Avance encendido</div><div class="n" id="tAV">–</div></div>
+<div class="tile" data-t="tT"><div class="l">Temp. escape</div><div class="n" id="tT">–</div></div>
+<div class="tile" data-t="tCO2"><div class="l">CO₂ específico</div><div class="n" id="tCO2">–</div></div>
+<div class="tile" data-t="tN"><div class="l">NOx</div><div class="n" id="tN">–</div></div>
+<div class="tile" data-t="tCO"><div class="l">CO</div><div class="n" id="tCO">–</div></div>
+<div class="tile" data-t="tHC"><div class="l">HC</div><div class="n" id="tHC">–</div></div>
+<div class="tile" data-t="tO"><div class="l">O₂ en escape</div><div class="n" id="tO">–</div></div>
+<div class="tile" data-t="tEGR"><div class="l">EGR</div><div class="n" id="tEGR">–</div></div>
+<div class="tile" data-t="tR"><div class="l">Reserva de par</div><div class="n" id="tR">–</div></div>
+<div class="tile" data-t="tZ"><div class="l">Zona de utilización</div><div class="n" id="tZ">–</div></div>
+<div class="tile" data-t="tQ"><div class="l">Potencia de la gasolina</div><div class="n" id="tQ">–</div></div>
+</div>
+<div id="warn" role="status" aria-live="polite"></div>
+<div class="lg" style="margin-bottom:8px;align-items:center" id="legRow">
+<span><span style="width:16px;height:2px;background:#2a78d6"></span>Modo actual</span>
+<span><span style="width:16px;height:0;border-top:2px dashed #888780"></span><span id="ghL">Atmosférico (referencia)</span></span>
+<span><span style="width:16px;height:0;border-top:1px dashed #e34948"></span>Límites: detonación · escape</span>
+<span id="zLeg"><span style="width:0;height:12px;border-left:1px dashed #008300"></span>Zona de utilización</span>
+<span id="xInfo" style="color:var(--text-muted)"></span>
+<span style="flex:1"></span>
+<span id="hint" style="color:var(--text-muted)"><i class="ti ti-zoom-in" aria-hidden="true"></i> clic para ampliar</span>
+<button id="all" style="font-size:12px;padding:3px 10px;display:none"><i class="ti ti-layout-grid" aria-hidden="true"></i> Ver todas</button>
+</div>
+<div class="charts" data-g="p">
+<div class="cell" data-c="c1"><p class="ct">Lambda λ</p><div class="cw"><canvas id="c1" role="img" aria-label="Lambda con referencia lambda 1">Lambda.</canvas></div></div>
+<div class="cell" data-c="cpm"><p class="ct">Presión en el colector (bar abs.)</p><div class="cw"><canvas id="cpm" role="img" aria-label="Presión absoluta en el colector de admisión">Presión de colector.</canvas></div></div>
+<div class="cell" data-c="c3"><p class="ct">Par efectivo (N·m)</p><div class="cw"><canvas id="c3" role="img" aria-label="Par efectivo">Par.</canvas></div></div>
+<div class="cell" data-c="c4"><p class="ct">Potencia efectiva (kW)</p><div class="cw"><canvas id="c4" role="img" aria-label="Potencia efectiva">Potencia.</canvas></div></div>
+<div class="cell" data-c="c5"><p class="ct">Rendimiento efectivo (%)</p><div class="cw"><canvas id="c5" role="img" aria-label="Rendimiento efectivo">Rendimiento.</canvas></div></div>
+<div class="cell" data-c="c11"><p class="ct">Consumo específico (g/kWh) <em>· sin carga tiende a infinito</em></p><div class="cw"><canvas id="c11" role="img" aria-label="Consumo específico">Consumo específico.</canvas></div></div>
+</div>
+<div class="charts" data-g="e">
+<div class="cell" data-c="cav"><p class="ct">Avance de encendido (° antes del PMS)</p>
+<div class="lg"><span><span style="width:14px;height:2px;background:#2a78d6"></span>Avance aplicado</span><span><span style="width:14px;height:0;border-top:1px dashed #e34948"></span>Límite de detonación</span></div>
+<div class="cw two"><canvas id="cav" role="img" aria-label="Avance de encendido y límite de detonación">Avance de encendido.</canvas></div></div>
+<div class="cell" data-c="c6"><p class="ct">Temperatura de escape (°C)</p><div class="cw"><canvas id="c6" role="img" aria-label="Temperatura de escape con límite térmico">Temperatura de escape.</canvas></div></div>
+<div class="cell" data-c="c7"><p class="ct">CO₂ y O₂ (% vol) <em>· químico</em></p>
+<div class="lg"><span><span style="width:14px;height:2px;background:#2a78d6"></span>CO₂</span><span><span style="width:14px;height:0;border-top:2px dashed #1baf7a"></span>O₂</span></div>
+<div class="cw two"><canvas id="c7" role="img" aria-label="CO2 y O2 en el escape">CO2 y O2.</canvas></div></div>
+<div class="cell" data-c="c8"><p class="ct">NOx (ppm) <em>· orientativo</em></p><div class="cw"><canvas id="c8" role="img" aria-label="NOx">NOx.</canvas></div></div>
+<div class="cell" data-c="cco"><p class="ct">CO (% vol) <em>· orientativo</em></p><div class="cw"><canvas id="cco" role="img" aria-label="Monóxido de carbono en % de volumen">CO.</canvas></div></div>
+<div class="cell" data-c="chc"><p class="ct">HC (ppm) <em>· orientativo</em></p><div class="cw"><canvas id="chc" role="img" aria-label="Hidrocarburos sin quemar en ppm">HC.</canvas></div></div>
+</div>
+<div data-g="c">
+<p class="ct" style="font-size:14px;color:var(--text-primary)">Curva característica: par y potencia en función de las rpm</p>
+<div class="lg" style="margin-bottom:4px"><span><span style="width:18px;height:2px;background:#2a78d6"></span>Par (N·m) · eje izquierdo</span><span><span style="width:18px;height:0;border-top:2px dashed #eb6834"></span>Potencia (kW) · eje derecho</span><span><span style="width:8px;height:8px;border-radius:50%;border:1.5px solid #888780"></span>Máximos</span><span><span style="width:7px;height:7px;border:1.5px solid #888780;transform:rotate(45deg)"></span>Consumo mínimo</span></div>
+<div class="cw" style="height:380px"><canvas id="cat" role="img" aria-label="Curva característica del motor de gasolina: par y potencia frente a las rpm">Curva de par y potencia.</canvas></div>
+</div>
+<div data-g="b">
+<p class="ct" style="font-size:14px;color:var(--text-primary)">Balance energético del punto de trabajo · ¿a dónde va la energía de la gasolina?</p>
+<div id="balBar" style="display:flex;gap:2px;height:30px;border-radius:var(--radius);overflow:hidden;margin:6px 0 0">
+<div id="bU" style="background:#2a78d6"></div><div id="bF" style="background:#eda100"></div><div id="bP" style="background:#6250d6"></div><div id="bR" style="background:#1baf7a"></div><div id="bE" style="background:#eb6834"></div><div id="bX" style="background:#e87ba4"></div></div>
+<div class="bl">
+<span><span class="sq" style="background:#2a78d6"></span>Trabajo útil <b id="lU">–</b></span>
+<span><span class="sq" style="background:#eda100"></span>Rozamientos <b id="lF">–</b></span>
+<span><span class="sq" style="background:#6250d6"></span>Bombeo <b id="lP">–</b></span>
+<span><span class="sq" style="background:#1baf7a"></span>Refrigeración <b id="lR">–</b></span>
+<span><span class="sq" style="background:#eb6834"></span>Gases de escape <b id="lE">–</b></span>
+<span><span class="sq" style="background:#e87ba4"></span>Gasolina sin quemar <b id="lX">–</b></span>
+</div>
+<p class="ct" style="margin-top:14px">Reparto de la energía <span id="balX">según la carga</span> <em>· orientativo</em></p>
+<div class="cw" style="height:260px"><canvas id="balc" role="img" aria-label="Barras apiladas con el reparto de la energía de la gasolina">Balance energético.</canvas></div>
+</div>
+<p style="font-size:11px;color:var(--text-muted);margin:8px 0 0" data-g="e">Emisiones a la salida del motor, antes del catalizador de tres vías.</p>
+
+<div class="guia">
+<h2 style="margin:0 0 0.5rem">Guía para interpretar las gráficas · motor de gasolina</h2>
+<p>Este simulador representa un motor de gasolina de 2,0 litros y 4 cilindros con inyección y encendido electrónicos. Los valores son aproximados: sirven para entender cómo se comporta el motor y compararlo con el diésel, no para comparar con el manual de taller de un motor concreto.</p>
+<h3>1. Cómo se usa</h3>
+<ul>
+<li>Con los deslizadores eliges la <em>carga</em> (0 % = sin hacer fuerza, 100 % = acelerador a fondo) y las <em>revoluciones</em> (hasta 6500 rpm, más que un diésel). El botón <em>Turboalimentado / Atmosférico</em> cambia el tipo de admisión.</li>
+<li>La <em>EGR</em> tiene dos modos: <em>Auto</em> (la centralita decide) y <em>Manual</em> (tú fijas el porcentaje; 0 % = anulada).</li>
+<li>El botón <em>Acelerar</em> sube las rpm solas al ritmo que marca el par. Se para en el corte de inyección, a 6500 rpm.</li>
+<li>Con <em>Eje X</em> eliges ver las gráficas en función del <em>Régimen</em> o de la <em>Carga</em>.</li>
+<li>Vistas: <em>Rendimiento</em>, <em>Combustión y emisiones</em>, <em>Par y potencia</em> (curva de catálogo) y <em>Balance</em> (a dónde va la energía).</li>
+<li>Haz clic en una gráfica para ampliarla; las demás quedan en miniatura. En la de consumo específico ampliada, un rombo marca el consumo mínimo.</li>
+<li>La línea gris discontinua es el otro modo de admisión. Lee siempre los números del eje vertical: se ajusta a los datos.</li>
+<li>Líneas rojas discontinuas: <em>límites reales</em> (detonación y temperatura de escape). Líneas grises punteadas: <em>referencias</em> (λ = 1 y presión atmosférica). Líneas verdes: <em>zona de utilización</em>.</li>
+</ul>
+<h3>2. La idea clave: la gasolina regula con el aire (mariposa)</h3>
+<p>Al contrario que el diésel, el motor de gasolina tiene <em>mariposa de gases</em>. Al pisar se abre la mariposa, entra más aire y la centralita inyecta la gasolina justa para mantener la mezcla en <em>λ = 1</em> (14,7 kg de aire por kg de gasolina). Es la <em>regulación por cantidad</em>: cambia la cantidad de mezcla, no su riqueza. Por eso la gráfica de lambda es casi plana, y lo que cambia con la carga es la <em>presión en el colector</em>: a poca carga hay vacío (0,2–0,4 bar) y a plena carga llega a la presión atmosférica, o la supera si hay turbo.</p>
+<h3>3. Qué dice cada gráfica</h3>
+<ul>
+<li><strong>Lambda (λ):</strong> vale 1 casi siempre, porque el catalizador de tres vías solo limpia bien CO, HC y NOx a la vez con la mezcla exacta. A plena carga la centralita <em>enriquece</em> (λ 0,86–0,9): da algo más de potencia y, sobre todo, la gasolina sobrante enfría válvulas, pistones y turbo.</li>
+<li><strong>Presión en el colector:</strong> es lo que mide el sensor MAP. La línea punteada marca la presión atmosférica: por debajo, la mariposa está estrangulando; por encima, está soplando el turbo.</li>
+<li><strong>Par y potencia:</strong> el turbo da su par máximo muy pronto y lo mantiene; el atmosférico lo da a medio régimen. La potencia máxima llega a muchas vueltas.</li>
+<li><strong>Rendimiento efectivo y consumo específico:</strong> peores que en el diésel, sobre todo a poca carga. Además de los rozamientos, el motor pierde trabajo en <em>bombeo</em>: los pistones tienen que aspirar contra la mariposa casi cerrada. El mejor rendimiento (unos 36 %) está a carga alta, justo antes del enriquecimiento.</li>
+<li><strong>Avance de encendido:</strong> la chispa salta unos grados antes del punto muerto superior. La centralita busca el avance óptimo, pero no puede pasar la línea roja de <em>detonación</em> (picado). Con turbo, a pocas vueltas y plena carga la presión es tan alta que tiene que retrasar el encendido: se pierde rendimiento y sube la temperatura de escape.</li>
+<li><strong>Temperatura de escape:</strong> mucho más alta que en el diésel (800–850 °C a plena carga y muchas vueltas). La línea roja marca un límite orientativo de 950 °C, que el enriquecimiento ayuda a no superar.</li>
+<li><strong>CO₂ y O₂:</strong> con λ = 1 el CO₂ está al máximo (13–14 %) y casi no queda O₂. Al enriquecer, parte del carbono sale como CO en lugar de CO₂.</li>
+<li><strong>NOx:</strong> máximos con la mezcla en λ = 1 o algo pobre y la combustión muy caliente. La EGR y el retraso del encendido los bajan.</li>
+<li><strong>CO (% vol):</strong> el gas típico de la gasolina. Con λ = 1 sale poco; con mezcla rica se dispara a varios por ciento. Es lo que se mide en la ITV junto con λ y HC.</li>
+<li><strong>HC (ppm):</strong> gasolina sin quemar. Suben a poca carga (combustión lenta y paredes frías), con mezcla rica y si la combustión falla por exceso de EGR.</li>
+</ul>
+<h3>4. La curva de catálogo, la zona de utilización y la reserva de par</h3>
+<p>Pon la carga al 100 % en la vista <em>Par y potencia</em>. Los círculos marcan el par máximo y la potencia máxima; el rombo, el consumo mínimo. Entre las líneas verdes está la <em>zona de utilización</em>. En gasolina es más ancha en rpm que en el diésel, pero el par es menor. La <em>reserva de par</em> indica cuánto se defiende el motor al bajar de vueltas por la carga.</p>
+<h3>5. El balance energético</h3>
+<p>Reparte el 100 % de la energía de la gasolina entre trabajo útil, rozamientos, <em>bombeo</em> (lo que cuesta aspirar contra la mariposa), refrigeración, gases de escape y <em>gasolina sin quemar</em>. Compara con el diésel: a poca carga el bombeo se lleva una parte importante, y a plena carga el enriquecimiento tira por el escape gasolina sin quemar.</p>
+<h3>6. La EGR en gasolina</h3>
+<p>En gasolina la EGR tiene una ventaja que no tiene en el diésel: como la mezcla tiene que seguir en λ = 1 con el aire fresco, al meter gases de escape hay que <em>abrir más la mariposa</em> para dar el mismo par, y eso reduce el bombeo. Por eso, con un 10–20 % de EGR a carga media, el rendimiento <em>mejora</em> un poco, bajan los NOx y la detonación. Con demasiada EGR la combustión se vuelve inestable (fallos), suben los HC y el rendimiento cae. En modo Auto la centralita la usa a carga media y la cierra al ralentí, a plena carga y a muchas vueltas.</p>
+<h3>7. Relación con el taller</h3>
+<ul>
+<li><strong>Sonda lambda defectuosa:</strong> la centralita pierde la referencia y la mezcla se va a rica (más CO y consumo, catalizador que se estropea) o a pobre (tirones, HC por fallos).</li>
+<li><strong>Inyector goteando o regulador de presión defectuoso:</strong> mezcla rica, CO alto en la ITV, olor a gasolina, bujías negras.</li>
+<li><strong>Toma de aire falsa (fuga de vacío):</strong> entra aire que no mide el caudalímetro: mezcla pobre, ralentí inestable, HC altos.</li>
+<li><strong>Bujías o bobinas en mal estado:</strong> fallos de encendido, HC muy altos, tirones; el catalizador puede sobrecalentarse.</li>
+<li><strong>Sensor de picado o gasolina de bajo octanaje:</strong> la centralita retrasa el encendido: pérdida de potencia, más consumo y escape más caliente.</li>
+<li><strong>Mariposa sucia:</strong> ralentí inestable o calado al soltar el acelerador.</li>
+</ul>
+<h3>8. Actividades para practicar</h3>
+<p style="font-size:14px;color:var(--text-secondary)">Para las actividades 1 a 5 pon el eje X en <em>Carga</em> y la EGR en <em>Manual</em> al 0 %, salvo que se indique otra cosa.</p>
+<ol>
+<li>Con 2000 rpm y turbo, mueve la carga del 10 % al 100 %. Anota λ, presión en el colector, par y temperatura de escape en 10 %, 50 % y 100 %. ¿Qué cambia con la carga en gasolina? ¿Y en el diésel?</li>
+<li>Busca la carga de consumo específico mínimo y anota el rendimiento a 10 % y a 50 % de carga. Abre la vista Balance: ¿qué parte se lleva el bombeo a poca carga?</li>
+<li>Al 100 % de carga, compara turbo y atmosférico: par, presión en el colector y λ. ¿Para qué enriquece la centralita a plena carga?</li>
+<li>A 2000 rpm y 40 % de carga, sube la EGR de 0 a 30 %. Anota presión en el colector, rendimiento, NOx y HC. ¿Por qué en gasolina la EGR puede mejorar el rendimiento y en el diésel no?</li>
+<li>Con turbo y carga al 100 %, pon el eje X en <em>Régimen</em> y mira el avance de encendido entre 1500 y 4000 rpm. ¿Qué hace la centralita y por qué? Compara con el atmosférico.</li>
+<li>Un coche de gasolina suspende la ITV por CO alto y gasta más de lo normal. Propón tres posibles causas y cómo las comprobarías en el taller.</li>
+</ol>
+<p class="nota">Unidades: <code>bar abs.</code> presión absoluta (1 bar ≈ presión atmosférica) · <code>° APMS</code> grados de cigüeñal antes del punto muerto superior · <code>g/kWh</code> gramos por cada kilovatio-hora · <code>% vol</code> porcentaje en volumen de los gases · <code>ppm</code> partes por millón.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const dk=document.documentElement.dataset.mode?document.documentElement.dataset.mode==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const GRID=dk?'#2c2c2a':'#e1e0d9',TICK=dk?'#a8a79f':'#6b6a65',GHOST='#888780',SURF=dk?'#1a1a19':'#fcfcfb',INK=dk?'#f0efec':'#0b0b0b',INK2=dk?'#c3c2b7':'#52514e';
+const BLUE=dk?'#3987e5':'#2a78d6',ORANGE=dk?'#d95926':'#eb6834',AQUA=dk?'#199e70':'#1baf7a',VIOLET=dk?'#9085e9':'#6250d6',RED=dk?'#e66767':'#e34948',GREEN=dk?'#3fae3f':'#008300',YEL=dk?'#c98500':'#eda100',MAG=dk?'#d55181':'#e87ba4';
+const Vd=0.002,LHV=43e6,AFRs=14.7,K=4*Math.PI,TEXLIM=950,NMAX=6500,NMIN=1000,ACC=0.8;
+let turbo=true,xmode='N',curG='p',foc=null,egrAuto=true,eMan=0,ZONE=null,zKey='';
+const fmt=(v,d)=>v.toFixed(d).replace('.',',');
+const etaV=n=>0.95-0.12*Math.pow((n-4250)/3250,2);
+const fmep=n=>{const k=n/1000;return 0.6+0.09*k+0.03*k*k};
+const Tf=n=>fmep(n)*1e5*Vd/K;
+const lfull=n=>n<=4000?0.9:0.9-0.04*(n-4000)/2500;
+const lamT=(L,n)=>L<=0.85?1:1-(1-lfull(n))*(L-0.85)/0.15;
+const mbt=n=>15+0.0025*(n-1000);
+const kls=(pm,n,e)=>40-13*pm+0.003*(n-2000)+30*e;
+function Tmax(n,t){
+ if(t){if(n<1500)return 200+120*(n-1000)/500;if(n<=4000)return 320;return 320-100*(n-4000)/2500}
+ const lm=lfull(n),ma=0.97*1e5/(287*300)*Vd*etaV(n),mf=ma/(AFRs*lm);return mf*LHV*0.385*lm/K-Tf(n)-0.03e5*Vd/K}
+function calc(L,n,t,e){
+ const T=L*Tmax(n,t),lam=lamT(L,n);let pm=0.6,Tp=0,ret=0,ei=0.4,mf=0,ma=0,Ti=0;
+ for(let i=0;i<5;i++){
+  ei=(0.385-0.04*Math.pow(1-L,3))*Math.min(1,lam)*(1+0.12*Math.min(e,0.2)-1.2*Math.max(0,e-0.2))*(1-0.0015*ret*ret);
+  Ti=T+Tf(n)+Tp;mf=Ti*K/(ei*LHV);ma=mf*AFRs*lam;
+  const Tin=300+30*Math.max(0,pm-1);pm=ma/((1e5/(287*Tin))*Vd*etaV(n)*(1-e));
+  Tp=Math.max(0,1-pm)*1e5*Vd/K;ret=Math.min(8,Math.max(0,mbt(n)-kls(pm,n,e)));
+ }
+ const eb=T*K/(mf*LHV),bs=eb>0.03?3600/(eb*43):null,av=mbt(n)-ret;
+ const tex=380+280*Math.sqrt(L)+0.055*(n-1000)-900*Math.max(0,1-lam)+10*ret-200*e;
+ const X=0.4675+6.985*lam,cf=Math.min(0.9,2*1.4675*Math.max(0,1-lam));
+ const co2=100*(1-cf)/X,o2=lam>=1?100*1.4675*(lam-1)/X+0.5:0.3;
+ const nox=2600*Math.exp(-Math.pow((lam-1.05)/0.12,2))*Math.min(1.4,0.2+0.6*pm)*Math.exp(-5*e)*Math.max(0.5,1-0.03*ret);
+ const co=(lam<1?0.5+38*(1-lam):0.1+0.4*Math.exp(-(lam-1)/0.02))+0.3*Math.exp(-L/0.1)+3*Math.max(0,e-0.2);
+ const hc=900+1400*Math.exp(-L/0.15)+6000*Math.max(0,1-lam)+60000*Math.pow(Math.max(0,e-0.18),1.5);
+ const Q=mf*LHV,Wu=T*K,Wf=Tf(n)*K,Wp=Tp*K,Qx=Q*(1-Math.min(1,lam))+Q*1.2*Math.max(0,e-0.2);
+ let Qe=(ma+mf)*1150*(tex-25),Qr=Q-Wu-Wf-Wp-Qx-Qe;if(Qr<0.08*Q){Qr=0.08*Q;Qe=Q-Wu-Wf-Wp-Qx-Qr}
+ return{T,P:T*n*2*Math.PI/60000,mf,ma,afr:ma/mf,lam,eb,bs,pm,av,kl:kls(pm,n,e),ret,egr:e*100,lh:mf*(n/120)*3600/0.745,tex,co2,o2,nox,co,hc,co2g:bs?bs*3.09:null,
+  bal:{u:Wu/Q,f:Wf/Q,p:Wp/Q,r:Qr/Q,e:Qe/Q,x:Qx/Q,kw:Q*n/120/1000}}
+}
+function egrMap(L,n){
+ const l=L<0.15?0:L<0.3?0.2*(L-0.15)/0.15:L<0.7?0.2:L<0.85?0.2*(0.85-L)/0.15:0;
+ return Math.round(l*(n<4000?1:n<5000?(5000-n)/1000:0)*100)/100;
+}
+const E=(L,n)=>egrAuto?egrMap(L,n):eMan;
+const run3=(L,n,t)=>calc(L,n,t,E(L,n));
+const xsL=[...Array(51)].map((_,i)=>i*2),xsN=[...Array(111)].map((_,i)=>NMIN+i*50);
+function zone(){
+ const k=turbo+'';if(k===zKey)return ZONE;zKey=k;
+ const fl=xsN.map(x=>calc(1,x,turbo,0)),mT=Math.max(...fl.map(o=>o.T)),mP=Math.max(...fl.map(o=>o.P)),iP=fl.findIndex(o=>o.P===mP);
+ ZONE={a:xsN[fl.findIndex(o=>o.T>=mT-0.5)],b:xsN[iP],res:(mT-fl[iP].T)/fl[iP].T*100};return ZONE;
+}
+function val(r,k){if(k==='bsc')return r.bs&&r.bs<=1000?r.bs:null;return k==='eb'?r.eb*100:r[k]}
+const NM={co2:'CO₂ ',o2:'O₂ ',av:'avance '};
+const XL={min:0,max:100,step:25,tick:v=>v+'%',title:'Carga (%)'},XN={min:NMIN,max:NMAX,step:1000,tick:v=>v,title:'Régimen (rpm)'};
+function diamond(c,x,y,s){c.beginPath();c.moveTo(x,y-s);c.lineTo(x+s,y);c.lineTo(x,y+s);c.lineTo(x-s,y);c.closePath();c.stroke()}
+const zonePlug={id:'zonePlug',beforeDatasetsDraw(ch){
+ const isCat=ch.canvas.id==='cat';if(ch.$thumb||!ZONE)return;if(!isCat&&xmode!=='N')return;
+ const c=ch.ctx,a=ch.chartArea,xa=ch.scales.x,big=isCat||ch.$big;c.save();c.strokeStyle=GREEN;c.lineWidth=1;c.setLineDash([4,4]);
+ [ZONE.a,ZONE.b].forEach(n=>{const px=xa.getPixelForValue(n);c.beginPath();c.moveTo(px,a.top);c.lineTo(px,a.bottom);c.stroke()});
+ if(big){c.setLineDash([]);c.fillStyle=GREEN;c.font='11px sans-serif';c.textBaseline='top';c.textAlign='center';
+  c.fillText('zona de utilización '+ZONE.a+'–'+ZONE.b+' rpm',(xa.getPixelForValue(ZONE.a)+xa.getPixelForValue(ZONE.b))/2,a.top+2)}
+ c.restore()}};
+const minPlug={id:'minPlug',afterDatasetsDraw(ch){
+ const m=ch.$min;if(!m)return;const ya=ch.scales[m.ax||'y'],xa=ch.scales.x,a=ch.chartArea;
+ if(m.y<ya.min||m.y>ya.max)return;const c=ch.ctx,px=xa.getPixelForValue(m.x),py=ya.getPixelForValue(m.y);c.save();
+ c.strokeStyle=INK2;c.lineWidth=1.5;diamond(c,px,py,7);c.font='12px sans-serif';c.fillStyle=INK2;
+ const right=(px-a.left)/(a.right-a.left)>0.6;c.textAlign=right?'right':'left';c.textBaseline='top';
+ c.fillText('consumo mín. '+Math.round(m.bs)+' g/kWh'+(xmode==='L'&&ch.canvas.id!=='cat'?' al '+m.x+' %':' a '+m.x+' rpm'),right?px-10:px+10,py+9);c.restore()}};
+const limLabel={id:'limLabel',afterDatasetsDraw(ch){const d=ch.$d;if(!d||!d.lim||!ch.$limOn||ch.$thumb)return;const c=ch.ctx,a=ch.chartArea;c.save();c.font='11px sans-serif';c.fillStyle=d.lim.ref?INK2:RED;c.textAlign='left';
+ const y=ch.scales.y.getPixelForValue(d.lim.y);if(d.lim.above){c.textBaseline='bottom';c.fillText(d.lim.t,a.left+4,y-3)}else{c.textBaseline='top';c.fillText(d.lim.t,a.left+4,y+3)}c.restore()}};
+const ptLabel={id:'ptLabel',afterDatasetsDraw(ch){
+ const d=ch.$d;if(!d||ch.$thumb)return;const c=ch.ctx,xa=ch.scales.x,ya=ch.scales.y,a=ch.chartArea,ymx=ch.options.scales.y.max,ymn=ch.options.scales.y.min;
+ c.save();
+ ch.data.datasets.filter(m=>m.mk&&m.data.length).forEach((m,i)=>{const p=m.data[0];const yy=Math.min(Math.max(p.y,ymn),ymx);const px=xa.getPixelForValue(p.x),py=ya.getPixelForValue(yy);
+  c.font='500 '+(ch.$big?14:12)+'px sans-serif';c.fillStyle=INK;const right=(px-a.left)/(a.right-a.left)>0.6;c.textAlign=right?'right':'left';c.textBaseline='middle';
+  const t=(d.s.length>1?(NM[m.key]||''):'')+(m.raw!=null?m.raw:fmt(p.y,d.dec))+(d.u||'');let ty=py-14;if(ty<a.top+6)ty=py+14;if(d.s.length>1&&i>0)ty=py+14;
+  c.fillText(t,right?px-10:px+10,ty)});
+ c.restore()}};
+const REL={c1:['tL','tA','tM','tP'],cpm:['tP','tTP','tE','tL'],c3:['tTP','tP','tL','tE'],c4:['tTP','tC','tE','tB'],c5:['tE','tB','tP','tTP'],c11:['tB','tE','tC','tCO2'],
+ cav:['tAV','tP','tT','tE'],c6:['tT','tL','tAV','tE'],c7:['tCO2','tO','tL','tA'],c8:['tN','tL','tAV','tEGR'],cco:['tCO','tL','tHC','tO'],chc:['tHC','tL','tCO','tEGR']};
+const GT={p:['tL','tA','tP','tTP','tE','tB','tC','tM'],e:['tL','tAV','tT','tCO2','tN','tCO','tHC','tEGR'],c:['tTP','tR','tZ','tB','tP','tL'],b:['tQ','tTP','tE','tB','tP','tT']};
+const defs=[
+ {id:'c1',g:'p',s:[['lam',BLUE]],ghost:1,dec:3,lim:{y:1,t:'λ = 1 · catalizador',ref:1,near:99},u:''},
+ {id:'cpm',g:'p',s:[['pm',BLUE]],ghost:1,dec:2,lim:{y:1,t:'presión atmosférica',ref:1,above:1,near:-1},u:' bar'},
+ {id:'c3',g:'p',s:[['T',BLUE]],ghost:1,dec:0,u:' N·m'},
+ {id:'c4',g:'p',s:[['P',BLUE]],ghost:1,dec:0,u:' kW'},
+ {id:'c5',g:'p',s:[['eb',BLUE]],ghost:1,dec:1,u:' %'},
+ {id:'c11',g:'p',s:[['bsc',ORANGE]],ghost:1,cap:1000,dec:0,u:' g/kWh'},
+ {id:'cav',g:'e',s:[['av',BLUE],['kl',RED,[4,4],1]],dec:1,u:'°'},
+ {id:'c6',g:'e',s:[['tex',ORANGE]],ghost:1,dec:0,lim:{y:TEXLIM,t:'límite térmico',above:1,near:780,warn:1},u:' °C'},
+ {id:'c7',g:'e',s:[['co2',BLUE],['o2',AQUA,[5,4]]],dec:1,u:' %'},
+ {id:'c8',g:'e',s:[['nox',ORANGE]],ghost:1,dec:0,u:' ppm'},
+ {id:'cco',g:'e',s:[['co',ORANGE]],ghost:1,dec:2,u:' %'},
+ {id:'chc',g:'e',s:[['hc',VIOLET]],ghost:1,dec:0,u:' ppm'}];
+function yTick(v){return fmt(v,this.chart.$td||0)}
+const charts=defs.map(d=>{
+ const ds=[];
+ if(d.ghost)ds.push({g:1,gh:1,data:[],borderColor:GHOST,borderWidth:1.5,borderDash:[5,4],pointRadius:0,tension:0.3});
+ d.s.forEach(([k,c,dash,nomk])=>{ds.push({key:k,data:[],borderColor:c,borderWidth:nomk?1.2:2,borderDash:dash||[],pointRadius:0,tension:0.3,lw:nomk});if(!nomk)ds.push({key:k,mk:1,col:c,data:[],borderColor:SURF,backgroundColor:c,pointRadius:5,pointBorderWidth:2,showLine:false})});
+ if(d.lim)ds.push({g:1,lm:1,data:[],borderColor:d.lim.ref?INK2:RED,borderWidth:1,borderDash:d.lim.ref?[2,3]:[4,4],pointRadius:0});
+ const ch=new Chart(document.getElementById(d.id),{type:'line',data:{datasets:ds},plugins:[zonePlug,limLabel,minPlug,ptLabel],
+  options:{responsive:true,maintainAspectRatio:false,animation:false,parsing:false,layout:{padding:{top:4,right:6}},
+   plugins:{legend:{display:false},tooltip:{filter:i=>!i.dataset.g,callbacks:{title:it=>xmode==='L'?it[0].parsed.x+' % carga':it[0].parsed.x+' rpm',label:c=>(c.dataset.key==='kl'?'límite detonación ':(NM[c.dataset.key]||''))+fmt(c.parsed.y,d.dec)+(d.u||'')}}},
+   scales:{x:{type:'linear',min:0,max:100,grid:{display:false},title:{display:true,text:'',color:TICK,font:{size:11},padding:{top:2}},ticks:{color:TICK,font:{size:11},stepSize:25,maxRotation:0,autoSkip:true,callback:v=>v}},
+    y:{min:0,max:1,grid:{color:GRID},ticks:{color:TICK,font:{size:11},autoSkip:false,callback:yTick}}}}});
+ ch.$d=d;
+ return{d,ch}});
+const catPlug={id:'catPlug',afterDatasetsDraw(ch){
+ const c=ch.ctx,a=ch.chartArea,xa=ch.scales.x;c.save();
+ (ch.$max||[]).forEach(m=>{const ya=ch.scales[m.ax],px=xa.getPixelForValue(m.x),py=ya.getPixelForValue(m.y);
+  c.strokeStyle=GHOST;c.lineWidth=1.5;c.beginPath();c.arc(px,py,7,0,7);c.stroke();
+  c.font='12px sans-serif';c.fillStyle=INK2;const right=(px-a.left)/(a.right-a.left)>0.6;c.textAlign=right?'right':'left';c.textBaseline='bottom';
+  c.fillText(m.t,right?px-10:px+10,py-8)});
+ ch.data.datasets.filter(m=>m.mk&&m.data.length).forEach(m=>{const p=m.data[0],ya=ch.scales[m.yAxisID],px=xa.getPixelForValue(p.x),py=ya.getPixelForValue(p.y);
+  c.font='500 14px sans-serif';c.fillStyle=INK;const right=(px-a.left)/(a.right-a.left)>0.6;c.textAlign=right?'right':'left';c.textBaseline='bottom';
+  c.fillText(m.k==='T'?Math.round(p.y)+' N·m':Math.round(p.y)+' kW',right?px-10:px+10,py-8)});
+ c.restore()}};
+const cat=new Chart(document.getElementById('cat'),{type:'line',data:{datasets:[
+ {g:1,k:'T',gh:1,yAxisID:'yT',data:[],borderColor:GHOST,borderWidth:1.2,borderDash:[2,3],pointRadius:0,tension:0.3},
+ {g:1,k:'P',gh:1,yAxisID:'yP',data:[],borderColor:GHOST,borderWidth:1.2,borderDash:[2,3],pointRadius:0,tension:0.3},
+ {k:'T',yAxisID:'yT',data:[],borderColor:BLUE,borderWidth:2.5,pointRadius:0,tension:0.3},
+ {k:'P',yAxisID:'yP',data:[],borderColor:ORANGE,borderWidth:2.5,borderDash:[8,4],pointRadius:0,tension:0.3},
+ {k:'T',mk:1,yAxisID:'yT',data:[],borderColor:SURF,backgroundColor:BLUE,pointRadius:6,pointBorderWidth:2,showLine:false},
+ {k:'P',mk:1,yAxisID:'yP',data:[],borderColor:SURF,backgroundColor:ORANGE,pointRadius:6,pointBorderWidth:2,showLine:false}]},
+ plugins:[zonePlug,catPlug,minPlug],
+ options:{responsive:true,maintainAspectRatio:false,animation:false,parsing:false,layout:{padding:{top:18,right:4}},
+  plugins:{legend:{display:false},tooltip:{filter:i=>!i.dataset.g,callbacks:{title:it=>it[0].parsed.x+' rpm',label:c=>c.dataset.k==='T'?'Par '+Math.round(c.parsed.y)+' N·m':'Potencia '+Math.round(c.parsed.y)+' kW'}}},
+  scales:{x:{type:'linear',min:NMIN,max:NMAX,grid:{display:false},title:{display:true,text:'Régimen (rpm)',color:TICK,font:{size:12}},ticks:{color:TICK,font:{size:12},stepSize:500,maxRotation:0}},
+   yT:{position:'left',min:0,max:400,grid:{color:GRID},title:{display:true,text:'Par (N·m)',color:TICK,font:{size:12}},ticks:{color:TICK,font:{size:12}}},
+   yP:{position:'right',min:0,max:160,grid:{display:false},title:{display:true,text:'Potencia (kW)',color:TICK,font:{size:12}},ticks:{color:TICK,font:{size:12}}}}}});
+const BK=[['u','Trabajo útil',BLUE],['f','Rozamientos',YEL],['p','Bombeo',VIOLET],['r','Refrigeración',AQUA],['e','Gases de escape',ORANGE],['x','Gasolina sin quemar',MAG]];
+const balc=new Chart(document.getElementById('balc'),{type:'bar',data:{labels:[],datasets:BK.map(([k,n,c])=>({k,label:n,data:[],backgroundColor:c,borderColor:SURF,borderWidth:{top:2},maxBarThickness:34}))},
+ options:{responsive:true,maintainAspectRatio:false,animation:false,
+  plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+' '+fmt(c.parsed.y,0)+' %'}}},
+  scales:{x:{stacked:true,grid:{display:false},ticks:{color:TICK,font:{size:12}},title:{display:true,text:'',color:TICK,font:{size:12}}},
+   y:{stacked:true,min:0,max:100,grid:{color:GRID},ticks:{color:TICK,font:{size:12},stepSize:20,callback:v=>v+' %'}}}}});
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+function decOf(st){for(let d=0;d<4;d++){const v=st*Math.pow(10,d);if(Math.abs(v-Math.round(v))<1e-9)return d}return 3}
+function fitY(d,ch){
+ const y=ch.options.scales.y;
+ let mn=Infinity,mx=-Infinity;
+ ch.data.datasets.forEach(ds=>{if(ds.lm)return;ds.data.forEach(p=>{if(p.y!=null&&isFinite(p.y)){if(p.y<mn)mn=p.y;if(p.y>mx)mx=p.y}})});
+ if(!isFinite(mn)){mn=0;mx=1}
+ ch.$limOn=false;
+ if(d.lim){const near=d.lim.above?mx>=d.lim.near:mn<=d.lim.near;if(near){ch.$limOn=true;mn=Math.min(mn,d.lim.y);mx=Math.max(mx,d.lim.y)}}
+ if(mx-mn<1e-6){const b=Math.abs(mx)*0.1||1;mn-=b;mx+=b}
+ const rg=mx-mn;let lo=mn-rg*0.06,hi=mx+rg*(ch.$big?0.16:0.12);if(mn>=0&&lo<0)lo=0;
+ const st=niceStep(hi-lo,ch.$big?8:5);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;if(d.cap&&hi>d.cap)hi=d.cap;if(mn>=0&&lo<0)lo=0;
+ y.min=lo;y.max=hi;y.ticks.stepSize=st;ch.$td=decOf(st);
+ ch.data.datasets.forEach(ds=>{if(ds.lm)ds.hidden=!ch.$limOn});
+}
+function minOf(xs,arr){let b=-1;arr.forEach((o,i)=>{if(o.bs!=null&&(b<0||o.bs<arr[b].bs))b=i});return b<0?null:{i:b,x:xs[b],bs:arr[b].bs}}
+const $=id=>document.getElementById(id);
+let curveKey='';
+function updCat(L,n){
+ const cur=xsN.map(x=>run3(L,x,turbo)),oth=xsN.map(x=>run3(L,x,!turbo)),r=run3(L,n,turbo);
+ const ds=cat.data.datasets;
+ ds[0].data=xsN.map((x,i)=>({x,y:oth[i].T}));ds[1].data=xsN.map((x,i)=>({x,y:oth[i].P}));
+ ds[2].data=xsN.map((x,i)=>({x,y:cur[i].T}));ds[3].data=xsN.map((x,i)=>({x,y:cur[i].P}));
+ ds[4].data=[{x:n,y:r.T}];ds[5].data=[{x:n,y:r.P}];
+ const mT=Math.max(...cur.map(o=>o.T)),mP=Math.max(...cur.map(o=>o.P));
+ const zT=xsN.filter((x,i)=>cur[i].T>=mT-0.5),iP=cur.findIndex(o=>o.P===mP);
+ cat.$max=mT>1?[{ax:'yT',x:zT[0],y:mT,t:'par máx '+Math.round(mT)+' N·m'+(zT.length>1?' ('+zT[0]+'–'+zT[zT.length-1]+' rpm)':' a '+zT[0]+' rpm')},{ax:'yP',x:xsN[iP],y:mP,t:'potencia máx '+Math.round(mP)+' kW a '+xsN[iP]+' rpm'}]:[];
+ const mn=minOf(xsN,cur);cat.$min=mn?{ax:'yT',x:mn.x,y:cur[mn.i].T,bs:mn.bs}:null;
+ const tMax=Math.max(mT,...oth.map(o=>o.T),1),pMax=Math.max(mP,...oth.map(o=>o.P),1);
+ const sT=niceStep(tMax*1.15,6),sP=niceStep(pMax*1.15,6);
+ cat.options.scales.yT.max=Math.ceil(tMax*1.15/sT)*sT;cat.options.scales.yT.ticks.stepSize=sT;
+ cat.options.scales.yP.max=Math.ceil(pMax*1.15/sP)*sP;cat.options.scales.yP.ticks.stepSize=sP;
+ cat.update('none');
+}
+function updBal(L,n,r){
+ const b=r.bal,pc=v=>Math.max(0,v*100);
+ [['u','bU','lU'],['f','bF','lF'],['p','bP','lP'],['r','bR','lR'],['e','bE','lE'],['x','bX','lX']].forEach(([k,bi,li])=>{$(bi).style.width=pc(b[k])+'%';$(li).textContent=fmt(pc(b[k]),0)+' % · '+fmt(b[k]*b.kw,1)+' kW'});
+ const cats=xmode==='L'?[10,20,30,40,50,60,70,80,90,100]:[1000,2000,3000,4000,5000,6000,6500];
+ const rs=cats.map(x=>xmode==='L'?run3(x/100,n,turbo):run3(L,x,turbo));
+ balc.data.labels=cats.map(x=>xmode==='L'?x+'%':x+'');
+ balc.data.datasets.forEach(ds=>{ds.data=rs.map(o=>pc(o.bal[ds.k]))});
+ balc.options.scales.x.title.text=xmode==='L'?'Carga (a '+n+' rpm)':'Régimen, rpm (al '+Math.round(L*100)+' % de carga)';
+ $('balX').textContent=xmode==='L'?'según la carga':'según las rpm';
+ balc.update('none');
+}
+function upd(){
+ const L=+$('load').value/100,n=+$('rpm').value;
+ const e=E(L,n);
+ if(egrAuto)$('egr').value=Math.round(e*100);
+ $('loadO').textContent=Math.round(L*100)+' %';$('rpmO').textContent=n+' rpm';$('egrO').textContent=Math.round(e*100)+' %'+(egrAuto?' auto':'');
+ const r=calc(L,n,turbo,e),z=zone();
+ $('zLeg').style.display=(curG==='c'||(xmode==='N'&&curG!=='b'))?'flex':'none';
+ $('tR').textContent=fmt(z.res,0)+' %';$('tZ').textContent=z.a+'–'+z.b;$('tQ').textContent=fmt(r.bal.kw,1)+' kW';
+ if(curG==='c'){updCat(L,n);$('xInfo').textContent='· curvas al '+Math.round(L*100)+' % de carga'+(L<1?' (pon 100 % para la curva de catálogo)':'');}
+ else if(curG==='b'){updBal(L,n,r);$('xInfo').textContent='';}
+ else{
+ const XC=xmode==='L'?XL:XN,xs=xmode==='L'?xsL:xsN;
+ const key=[xmode,turbo,egrAuto?'A':eMan,xmode==='L'?n:L,curG,foc].join('|'),redraw=key!==curveKey;curveKey=key;
+ const at=(x,t)=>xmode==='L'?run3(x/100,n,t):run3(L,x,t);
+ const cur=redraw?xs.map(x=>at(x,turbo)):null,oth=redraw?xs.map(x=>at(x,!turbo)):null,px=xmode==='L'?L*100:n;
+ const mn=redraw&&foc==='c11'?minOf(xs,cur):null;
+ $('xInfo').textContent=xmode==='L'?'· curvas a '+n+' rpm':'· curvas al '+Math.round(L*100)+' % de carga';
+ charts.forEach(({d,ch})=>{
+  if(d.g!==curG)return;
+  const sx=ch.options.scales.x;sx.min=XC.min;sx.max=XC.max;sx.ticks.stepSize=XC.step;sx.ticks.callback=XC.tick;sx.title.text=XC.title;
+  ch.data.datasets.forEach(ds=>{
+   if(ds.mk){
+    let y=val(r,ds.key);ds.raw=null;
+    if(ds.key==='bsc'){if(r.bs==null){ds.data=[];return}if(r.bs>1000){y=1000;ds.raw='>1000'}}
+    ds.data=y==null?[]:[{x:px,y}];
+    if(d.lim&&d.lim.warn)ds.backgroundColor=y>d.lim.y?RED:ds.col;
+    if(d.id==='cav')ds.backgroundColor=r.ret>0.5?RED:ds.col;
+   }
+   else if(!redraw)return;
+   else if(ds.gh)ds.data=xs.map((x,i)=>({x,y:val(oth[i],d.s[0][0])}));
+   else if(ds.lm)ds.data=[{x:XC.min,y:d.lim.y},{x:XC.max,y:d.lim.y}];
+   else if(ds.key)ds.data=xs.map((x,i)=>({x,y:val(cur[i],ds.key)}));
+  });
+  if(redraw){fitY(d,ch);ch.$min=(d.id==='c11'&&foc==='c11'&&mn)?{x:mn.x,y:mn.bs,bs:mn.bs}:null}
+  ch.update('none')});
+ }
+ const rich=r.lam<0.97,knock=r.ret>0.5,hot=r.tex>TEXLIM,misf=e>0.2;
+ $('tL').textContent=fmt(r.lam,2);
+ $('tA').textContent=fmt(r.afr,1)+' : 1';
+ $('tM').textContent=fmt(r.mf*1e6/4,1)+' mg';
+ $('tP').textContent=fmt(r.pm,2)+' bar';
+ $('tTP').textContent=Math.round(r.T)+' N·m · '+Math.round(r.P)+' kW';
+ $('tE').textContent=r.eb>0.005?fmt(r.eb*100,1)+' %':'0 %';
+ $('tB').textContent=r.bs?(r.bs>1000?'>1000':Math.round(r.bs))+' g/kWh':'—';
+ $('tC').textContent=fmt(r.lh,1)+' l/h';
+ $('tAV').textContent=fmt(r.av,1)+'°'+(knock?' (−'+fmt(r.ret,1)+'°)':'');
+ $('tT').textContent=Math.round(r.tex)+' °C';
+ $('tCO2').textContent=r.co2g?Math.round(r.co2g)+' g/kWh':'—';
+ $('tN').textContent=Math.round(r.nox)+' ppm';
+ $('tCO').textContent=fmt(r.co,2)+' %';
+ $('tHC').textContent=Math.round(r.hc)+' ppm';
+ $('tO').textContent=fmt(r.o2,1)+' %';
+ $('tEGR').textContent=Math.round(e*100)+' %';
+ $('tL').style.color=rich?'var(--text-warning)':'';
+ $('tCO').style.color=rich?'var(--text-warning)':'';
+ $('tAV').style.color=knock?'var(--text-danger)':'';
+ $('tT').style.color=hot?'var(--text-danger)':'';
+ $('tHC').style.color=misf?'var(--text-danger)':'';
+ const w=[];
+ if(knock)w.push(['wr','Límite de detonación: la centralita retrasa el encendido '+fmt(r.ret,1)+'° para evitar el picado; se pierde rendimiento y sube la temperatura de escape']);
+ if(hot)w.push(['wr','Límite térmico: escape a '+Math.round(r.tex)+' °C (más de 950 °C), riesgo de dañar turbo, válvulas y catalizador']);
+ if(misf)w.push(['wr','EGR excesiva ('+Math.round(e*100)+' %): combustión inestable con fallos; suben los HC y cae el rendimiento']);
+ if(rich)w.push(['wa','Enriquecimiento de plena carga (λ = '+fmt(r.lam,2)+'): más potencia y refrigera válvulas, pistones y turbo, pero gasta más y el CO se dispara; fuera de λ = 1 el catalizador no limpia bien']);
+ $('warn').innerHTML=w.map(([c,t])=>'<div class="'+c+'"><i class="ti ti-alert-triangle" style="font-size:16px" aria-hidden="true"></i><span>'+t+'</span></div>').join('');
+}
+function applyView(){
+ document.querySelectorAll('[data-g]').forEach(el=>{el.style.display=el.dataset.g===curG?'':'none'});
+ ['P','E','C','B'].forEach(k=>$('g'+k).setAttribute('aria-pressed',curG===k.toLowerCase()));
+ $('xSel').style.display=curG==='c'?'none':'inline-flex';
+ const tl=foc?REL[foc]:GT[curG];
+ document.querySelectorAll('.tile').forEach(t=>{t.style.display=tl.includes(t.dataset.t)?'':'none'});
+ document.querySelectorAll('.charts').forEach(g=>g.classList.toggle('focus',!!foc&&g.dataset.g===curG));
+ $('all').style.display=foc?'':'none';$('hint').style.display=(!foc&&(curG==='p'||curG==='e'))?'':'none';
+ $('legRow').style.display=curG==='b'?'none':'flex';
+ charts.forEach(({d,ch})=>{
+  const cell=document.querySelector('[data-c="'+d.id+'"]'),big=foc===d.id,th=!!foc&&!big;
+  cell.classList.toggle('big',big);cell.classList.toggle('thumb',th);
+  ch.$thumb=th;ch.$big=big;
+  ch.options.scales.x.display=!th;ch.options.scales.y.display=!th;
+  const fs=big?13:11;ch.options.scales.x.ticks.font.size=fs;ch.options.scales.y.ticks.font.size=fs;ch.options.scales.x.title.font.size=fs;
+  ch.options.layout.padding.top=big?18:4;
+  ch.data.datasets.forEach(ds=>{if(ds.mk)ds.pointRadius=th?3:big?7:5;if(!ds.mk&&!ds.g&&!ds.lw)ds.borderWidth=big?3:2});
+ });
+ curveKey='';upd();
+ charts.forEach(({d,ch})=>{if(d.g===curG)ch.resize()});if(curG==='c')cat.resize();if(curG==='b')balc.resize();
+}
+document.querySelectorAll('.cell').forEach(cell=>cell.addEventListener('click',()=>{const id=cell.dataset.c;if(foc===id)return;foc=id;applyView()}));
+$('all').onclick=()=>{foc=null;applyView()};
+function setEgr(a){egrAuto=a;$('eA').setAttribute('aria-pressed',a);$('eM').setAttribute('aria-pressed',!a);if(!a)eMan=+$('egr').value/100;curveKey='';upd()}
+$('eA').onclick=()=>setEgr(true);$('eM').onclick=()=>setEgr(false);
+$('egr').oninput=()=>{eMan=+$('egr').value/100;if(egrAuto){egrAuto=false;$('eA').setAttribute('aria-pressed',false);$('eM').setAttribute('aria-pressed',true)}upd()};
+let run=false,nA=0,lastT=0,lastU=0;
+function setAuto(on,msg){run=on;$('auto').setAttribute('aria-pressed',on);$('autoT').textContent=on?'Parar':'Acelerar';$('autoI').className='ti '+(on?'ti-player-pause':'ti-player-play');$('autoS').textContent=msg||''}
+function tick(ts){
+ if(!run)return;
+ const dt=Math.min(0.1,(ts-lastT)/1000);lastT=ts;
+ const L=+$('load').value/100,T=run3(L,nA,turbo).T;
+ $('autoS').textContent=T>0.5?'+'+Math.round(T*ACC)+' rpm/s':'pisa el acelerador';
+ nA+=T*ACC*dt;
+ let end=false;if(nA>=NMAX){nA=NMAX;end=true}
+ $('rpm').value=Math.round(nA/10)*10;
+ if(end||ts-lastU>45){upd();lastU=ts}
+ if(end){setAuto(false,'corte a 6500 rpm');return}
+ requestAnimationFrame(tick);
+}
+$('auto').onclick=()=>{
+ if(run){setAuto(false);return}
+ if(+$('rpm').value>=NMAX){$('rpm').value=NMIN;upd()}
+ nA=+$('rpm').value;setAuto(true);lastT=performance.now();lastU=0;requestAnimationFrame(tick);
+};
+function grp(g){curG=g;foc=null;applyView()}
+function setX(m){xmode=m;$('xL').setAttribute('aria-pressed',m==='L');$('xN').setAttribute('aria-pressed',m==='N');upd()}
+$('gP').onclick=()=>grp('p');$('gE').onclick=()=>grp('e');$('gC').onclick=()=>grp('c');$('gB').onclick=()=>grp('b');
+$('xL').onclick=()=>setX('L');$('xN').onclick=()=>setX('N');
+$('load').oninput=upd;
+$('rpm').oninput=()=>{if(run)setAuto(false);upd()};
+$('tb').onclick=()=>{turbo=!turbo;$('tb').textContent=turbo?'Turboalimentado':'Atmosférico';$('tb').setAttribute('aria-pressed',turbo);
+ $('ghL').textContent=turbo?'Atmosférico (referencia)':'Turbo (referencia)';upd()};
+grp('p');
+</script>
+
+<div class="autoria"><img class="ccs" src="data:image/png;base64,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" width="88" height="31" alt="Licencia Creative Commons BY-NC-SA 4.0"><div><p>Autor: Javier Macian Fuster · Departament de Transport i Manteniment de Vehicles</p><p>Esta obra está bajo una licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener license">Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)</a>. Se permite su uso y modificación con fines didácticos, citando al autor, sin uso comercial y compartiendo las obras derivadas con la misma licencia.</p></div></div>
+</div></body></html>
