@@ -1,6 +1,6 @@
 # Carpeta de entrada
 
-Deja aquí las versiones nuevas de los simuladores. Cada noche se revisa esta carpeta: si hay algo nuevo, se sube a la web de los simuladores, se prepara la entrada del blog como vista previa y se avisa al docente. Nada se publica en el blog sin su orden («publica»).
+Deja aquí las versiones nuevas de los simuladores. Cada domingo por la noche se revisa esta carpeta. De cada simulador se coge solo la versión más alta y se sube a la web de los simuladores únicamente si tiene cambios respecto a la última subida; las versiones intermedias no se suben, pero sus cambios pueden aparecer en el resumen de novedades. Se prepara la entrada del blog como vista previa y se avisa al docente. Nada se publica en el blog sin su orden («publica»).
 
 Esta carpeta no se publica en GitHub Pages (está excluida en `_config.yml`), pero el repositorio es público: lo que dejes aquí se puede ver en github.com.
 
